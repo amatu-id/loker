@@ -244,6 +244,7 @@
         stat('Pencari kerja', angka(totalPen), 'perkiraan terdaftar') +
         stat('Rasio', (totalPen / Math.max(totalLow, 1)).toFixed(1), 'pencaker per lowongan') +
       '</div>' +
+      '<p class="small muted" style="margin:-6px 0 18px">Jumlah pencari kerja adalah perkiraan tingkat kota; jumlah lowongan berasal dari data yang dimuat di sini. Selama masih memakai data contoh, angka rasionya jauh lebih besar daripada keadaan sebenarnya.</p>' +
       '<div class="maprow">' +
         '<div class="mapwrap"><div id="map"></div>' +
           '<div class="legend"><b>Jumlah lowongan</b>' +
@@ -292,10 +293,10 @@
     var el = document.getElementById('map');
     if (!el) return;
     peta = L.map(el, { scrollWheelZoom: false, attributionControl: true }).setView([-2.6, 115.0], 4.4);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/' +
-      (document.documentElement.dataset.theme === 'light' ? 'light_all' : 'dark_all') +
-      '/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 12, minZoom: 3
+    var terang = document.documentElement.dataset.theme === 'light';
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_' +
+      (terang ? 'Light' : 'Dark') + '_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Ubin peta &copy; Esri, HERE, Garmin, &copy; OpenStreetMap', maxZoom: 12, minZoom: 3
     }).addTo(peta);
     lapisan = L.layerGroup().addTo(peta);
     kt.forEach(function (k) {
