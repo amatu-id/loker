@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<script src="/amatu.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amatu Loker — Peta Lowongan Kerja &amp; Generator Email Lamaran</title>
+<meta name="description" content="Lihat lowongan kerja per kota, telusuri perusahaan yang membuka lowongan, simpan jadi favorit, salin email dan nomor HRD, lalu buat email lamaran yang siap dikirim.">
+<meta name="theme-color" content="#0b1120">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230ea5e9'/%3E%3Cpath d='M11 11V9.5A2.5 2.5 0 0 1 13.5 7h5A2.5 2.5 0 0 1 21 9.5V11' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Crect x='6' y='11' width='20' height='14' rx='3.5' fill='%23fff'/%3E%3Cpath d='M6 16h20' stroke='%230ea5e9' stroke-width='2'/%3E%3Crect x='14' y='14' width='4' height='4' rx='1' fill='%230ea5e9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/app.css?v=20261231">
+</head>
+<body>
+<div id="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0ea5e9"/><path d="M11 11V9.5A2.5 2.5 0 0 1 13.5 7h5A2.5 2.5 0 0 1 21 9.5V11" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="6" y="11" width="20" height="14" rx="3.5" fill="#fff"/><path d="M6 16h20" stroke="#0ea5e9" stroke-width="2"/><rect x="14" y="14" width="4" height="4" rx="1" fill="#0ea5e9"/></svg>
+      <b>Amatu Loker</b>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-go="#/wilayah"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2.5v13L9 17l6 3 6-2.5v-13L15 7Z"/><path d="M9 4v13M15 7v13"/></svg><span>Peta wilayah</span></button>
+      <button data-go="#/cari"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>Cari lowongan</span></button>
+      <button data-go="#/mode"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="12" rx="2.5"/><path d="M8 20h8M12 17v3"/></svg><span>Remote &amp; WFH</span></button>
+      <button data-go="#/luar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.2 2.4 3.4 5.4 3.4 8.5s-1.2 6.1-3.4 8.5c-2.2-2.4-3.4-5.4-3.4-8.5S9.8 5.9 12 3.5Z"/></svg><span>Luar negeri</span></button>
+      <button data-go="#/ai"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg><span>AI Training</span></button>
+      <button data-go="#/favorit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4.8 2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1L4.5 10.3l5.2-.8Z"/></svg><span>Favorit</span><i class="pill" id="favCount">0</i></button>
+      <button data-go="#/kontak"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.6 6.5 8.4 6 8.4-6"/></svg><span>Kontak HRD</span></button>
+      <button data-go="#/surat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11l5 5v11H4Z"/><path d="M15 4v5h5M8 13h8M8 17h5"/></svg><span>Email lamaran</span></button>
+      <button data-go="#/profil"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.8 20c.8-3.6 3.7-5.6 7.2-5.6s6.4 2 7.2 5.6"/></svg><span>Profil pelamar</span></button>
+      <button data-go="#/data"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg><span>Data</span></button>
+    </nav>
+    <div class="sidefoot">
+      <div class="note">
+        <b>Sumber data</b>
+        <p>Lowongan remote &amp; luar negeri ditarik langsung dari bursa kerja. Lowongan dalam negeri masih data contoh — ganti lewat menu <b>Data</b>.</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <button class="iconbtn only-m" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="crumb" id="crumb"></div>
+      <div class="topright">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          <input id="q" type="search" placeholder="Cari posisi, perusahaan, kota…" autocomplete="off">
+        </label>
+        <button class="iconbtn" id="themeBtn" aria-label="Ganti tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/></svg></button>
+      </div>
+    </header>
+    <div id="view" class="view"></div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true"><div class="sheetbox"><button class="sheetclose" id="sheetClose" aria-label="Tutup">&times;</button><div id="sheetBody"></div></div></div>
+
+<noscript><p style="padding:24px;font-family:system-ui">Aktifkan JavaScript untuk membuka Amatu Loker.</p></noscript>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="js/data.js?v=20261231"></script>
+<script src="js/live.js?v=20261231"></script>
+<script src="js/aitraining.js?v=20261231"></script>
+<script src="js/email.js?v=20261231"></script>
+<script src="js/app.js?v=20261231"></script>
+</body>
+</html>
