@@ -274,13 +274,18 @@
     return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div>' +
       (d ? '<div class="d">' + esc(d) + '</div>' : '') + '</div>';
   }
+  function rasioTeks(r) {
+    var n = parseFloat(r);
+    if (!isFinite(n)) return String(r || '—');
+    return n >= 100 ? angka(Math.round(n)) : n.toFixed(1).replace('.', ',');
+  }
   function kartuKota(k) {
     return '<article class="kcard" data-go="#/kota/' + att(k.nama) + '">' +
       '<h3>' + esc(k.nama) + '</h3><div class="pv">' + esc(k.provinsi) + '</div>' +
       '<div class="nums">' +
         '<div><span>Lowongan</span><b>' + angka(k.lowongan) + '</b></div>' +
         '<div><span>Perusahaan</span><b>' + angka(k.perusahaan) + '</b></div>' +
-        '<div><span>Rasio</span><b>' + k.rasio + '</b></div>' +
+        '<div><span>Rasio</span><b title="' + att(k.rasio + ' pencaker per lowongan') + '">' + rasioTeks(k.rasio) + '</b></div>' +
       '</div></article>';
   }
   function warnaKota(n) { return n >= 80 ? '#f43f5e' : n >= 50 ? '#f59e0b' : n >= 25 ? '#0ea5e9' : '#38bdf8'; }
@@ -311,7 +316,26 @@
         '<br><a href="#/kota/' + att(k.nama) + '">Lihat perusahaan →</a>');
       c.on('click', function () { c.openPopup(); });
     });
-    setTimeout(function () { try { peta.invalidateSize(); } catch (e) {} }, 120);
+    var titik = kt.filter(function (k) { return isFinite(k.lat) && isFinite(k.lon); })
+      .map(function (k) { return [k.lat, k.lon]; });
+    function sela() { var w = el.clientWidth || 600; return w < 520 ? [22, 22] : [48, 48]; }
+    setTimeout(function () {
+      try {
+        peta.invalidateSize();
+        if (titik.length > 1) peta.fitBounds(L.latLngBounds(titik), { padding: sela(), maxZoom: 9 });
+        else if (titik.length === 1) peta.setView(titik[0], 9);
+      } catch (e) {}
+    }, 120);
+    if (!peta._pasUkuran) {
+      peta._pasUkuran = true;
+      window.addEventListener('resize', function () {
+        if (!peta || !document.getElementById('map')) return;
+        try {
+          peta.invalidateSize();
+          if (titik.length > 1) peta.fitBounds(L.latLngBounds(titik), { padding: sela(), maxZoom: 9 });
+        } catch (e) {}
+      });
+    }
   }
 
   /* ---------- 2. kota ---------- */
@@ -401,13 +425,13 @@
           '<span class="tag ' + m.kelas + '">' + esc(m.teks) + '</span>' +
         '</div></div></div></div>' +
 
-      '<div class="panel"><h2>Tanggung jawab</h2><ul class="list">' +
+      '<div class="pcols"><div class="panel"><h2>Tanggung jawab</h2><ul class="list">' +
         (j.tugas || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
 
       '<div class="panel"><h2>Kualifikasi</h2><ul class="list">' +
-        (j.syarat || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+        (j.syarat || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>' +
 
-      '<div class="panel"><h2>Yang didapat</h2><div class="row">' +
+      '<div class="pcols"><div class="panel"><h2>Yang didapat</h2><div class="row">' +
         (j.benefit || []).map(function (b) { return '<span class="tag ok">' + esc(b) + '</span>'; }).join('') +
       '</div></div>' +
 
@@ -416,7 +440,7 @@
           '<dt>Diposting</dt><dd>' + tgl(j.posted) + '</dd>' +
           '<dt>Batas lamar</dt><dd>' + tgl(j.tutup) + ' <span class="tag ' + m.kelas + '">' + esc(m.teks) + '</span></dd>' +
           '<dt>Cara kerja</dt><dd>' + esc(modeLabel(j.mode)) + '</dd>' +
-        '</dl></div>' +
+        '</dl></div></div>' +
 
       '<div class="panel"><h2>Data perusahaan</h2>' +
         '<dl class="kv">' +
@@ -495,8 +519,8 @@
         { v: 'WFO', t: 'WFO (di kantor)' }, { v: 'Lapangan', t: 'Kerja lapangan' }], filter.mode) +
       sel('tipe', 'Semua jenis', tipe, filter.tipe) +
       sel('urut', 'Urutkan', [{ v: 'baru', t: 'Terbaru' }, { v: 'gaji', t: 'Gaji tertinggi' }, { v: 'tutup', t: 'Paling dekat tutup' }], filter.urut) +
-      '<label class="tag" style="cursor:pointer;padding:8px 12px"><input type="checkbox" data-f="aktifSaja"' +
-        (filter.aktifSaja ? ' checked' : '') + ' style="margin-right:6px">Sembunyikan yang sudah ditutup</label>' +
+      '<label class="swt"><input type="checkbox" data-f="aktifSaja"' +
+        (filter.aktifSaja ? ' checked' : '') + '>Sembunyikan yang sudah ditutup</label>' +
       '</div>';
   }
   function vCari() {
@@ -704,6 +728,7 @@
 
       (j.ringkas ? '<div class="panel"><h2>Ringkasan</h2><p class="sub" style="margin:0">' + esc(j.ringkas) + '…</p></div>' : '') +
 
+      '<div class="pcols">' +
       (j.negara_daftar ? '<div class="panel"><h2>Negara yang diterima (' + j.negara_daftar.length + ')</h2><div class="row">' +
         j.negara_daftar.map(function (n) {
           return '<span class="tag' + (/indonesia/i.test(n) ? ' ok' : '') + '">' + esc(n) + '</span>';
@@ -711,6 +736,7 @@
 
       ((j.tag && j.tag.length) ? '<div class="panel"><h2>Kata kunci</h2><div class="row">' +
         j.tag.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div></div>' : '') +
+      '</div>' +
 
       '<div class="panel"><h2>Masa berlaku &amp; rujukan</h2>' +
         '<dl class="kv">' +
@@ -878,28 +904,9 @@
     view.innerHTML = '<h1>Email lamaran</h1>' +
       '<p class="sub">Isinya disusun dari profil Anda dan kualifikasi yang ditulis di lowongan. Baca ulang dan ubah seperlunya sebelum dikirim — surat yang disunting sendiri selalu terbaca lebih jujur.</p>' +
 
-      '<div class="panel" style="margin-bottom:14px"><h2>Lowongan yang dilamar</h2>' +
-        '<div class="field"><select data-surat="pilih">' +
-          pilihan.map(function (x) {
-            var n = x.ruang === 'lokal' ? ((PT[x.j.perusahaan] || {}).nama || '') : x.j.perusahaan_nama;
-            return '<option value="' + att(x.j.id) + '"' + (x.j.id === suratId ? ' selected' : '') + '>' +
-              esc(x.j.judul) + ' — ' + esc(n) + '</option>';
-          }).join('') +
-        '</select></div>' +
-        (luar ? '<p class="small muted" style="margin:10px 0 0">Lowongan luar negeri, jadi suratnya dalam bahasa Inggris. Kirimnya lewat <a href="' + att(j.url) + '" target="_blank" rel="noopener">halaman lamaran di ' + esc(j.sumber) + '</a>.</p>'
-          : '<div class="chips" style="margin-top:12px">' +
-            [['formal', 'Formal'], ['ringkas', 'Ringkas'], ['hangat', 'Hangat']].map(function (n) {
-              return '<button class="chip' + (nadaAktif === n[0] ? ' on' : '') + '" data-nada="' + n[0] + '">' + n[1] + '</button>';
-            }).join('') +
-            '<button class="chip" data-acak="1">Susun ulang kalimatnya</button></div>') +
-      '</div>' +
+      '<div class="detail"><div>' +
 
-      (pt.email ? '<div class="panel" style="margin-bottom:14px"><h2>Tujuan</h2>' +
-        barisSalin('Kirim ke', pt.email) +
-        ((PT[j.perusahaan] || {}).wa ? barisSalin('WhatsApp', (PT[j.perusahaan] || {}).wa) : '') +
-        '</div>' : '') +
-
-      '<div class="panel" style="margin-bottom:14px"><h2>Subjek email</h2>' +
+      '<div class="panel"><h2>Subjek email</h2>' +
         '<div class="field"><input id="subjek" value="' + att(hasil.subjek) + '"></div>' +
         '<div class="row" style="margin-top:10px"><button class="btn sm" data-salinel="subjek">' + IK.salin + 'Salin subjek</button></div>' +
       '</div>' +
@@ -915,13 +922,38 @@
         '</div>' +
       '</div>' +
 
-      (waTeks ? '<div class="panel" style="margin-top:14px"><h2>Pesan WhatsApp (kalau mau tanya dulu)</h2>' +
+      (waTeks ? '<div class="panel"><h2>Pesan WhatsApp (kalau mau tanya dulu)</h2>' +
         '<div class="field"><textarea id="wa" style="min-height:170px">' + esc(waTeks) + '</textarea></div>' +
         '<div class="row" style="margin-top:12px">' +
           '<button class="btn" data-salinel="wa">' + IK.salin + 'Salin pesan</button>' +
           '<a class="btn wa" href="https://wa.me/' + att(String(pt.wa || '').replace(/[^0-9]/g, '').replace(/^0/, '62')) +
             '?text=' + encodeURIComponent(waTeks) + '" target="_blank" rel="noopener">' + IK.wa + 'Kirim lewat WhatsApp</a>' +
-        '</div></div>' : '');
+        '</div></div>' : '') +
+
+      '</div><div><div class="sticky">' +
+
+      '<div class="panel"><h2>Lowongan yang dilamar</h2>' +
+        '<div class="field"><select data-surat="pilih">' +
+          pilihan.map(function (x) {
+            var n = x.ruang === 'lokal' ? ((PT[x.j.perusahaan] || {}).nama || '') : x.j.perusahaan_nama;
+            return '<option value="' + att(x.j.id) + '"' + (x.j.id === suratId ? ' selected' : '') + '>' +
+              esc(x.j.judul) + ' — ' + esc(n) + '</option>';
+          }).join('') +
+        '</select></div>' +
+        (luar ? '<p class="small muted" style="margin:10px 0 0">Lowongan luar negeri, jadi suratnya dalam bahasa Inggris. Kirimnya lewat <a href="' + att(j.url) + '" target="_blank" rel="noopener">halaman lamaran di ' + esc(j.sumber) + '</a>.</p>'
+          : '<div class="chips" style="margin-top:12px">' +
+            [['formal', 'Formal'], ['ringkas', 'Ringkas'], ['hangat', 'Hangat']].map(function (n) {
+              return '<button class="chip' + (nadaAktif === n[0] ? ' on' : '') + '" data-nada="' + n[0] + '">' + n[1] + '</button>';
+            }).join('') +
+            '<button class="chip" data-acak="1">Susun ulang kalimatnya</button></div>') +
+      '</div>' +
+
+      (pt.email ? '<div class="panel"><h2>Tujuan</h2>' +
+        barisSalin('Kirim ke', pt.email) +
+        ((PT[j.perusahaan] || {}).wa ? barisSalin('WhatsApp', (PT[j.perusahaan] || {}).wa) : '') +
+        '</div>' : '') +
+
+      '</div></div></div>';
   }
 
   /* ---------- 13. profil ---------- */

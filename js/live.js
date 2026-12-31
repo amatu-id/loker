@@ -123,9 +123,17 @@
     var t = String(html)
       .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'")
       .replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&hellip;/g, '…').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–')
+      .replace(/&rsquo;/g, '\u2019').replace(/&lsquo;/g, '\u2018')
+      .replace(/&rdquo;/g, '\u201d').replace(/&ldquo;/g, '\u201c')
+      .replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (_, n) {
+        var k = parseInt(n, 10); return isFinite(k) ? String.fromCharCode(k) : '';
+      })
+      .replace(/&amp;/g, '&')
       .replace(/\s+/g, ' ').trim();
-    return t.slice(0, 420);
+    t = t.slice(0, 420).replace(/[\s.,;:–—-]*(?:&[a-z]+)?$/i, '');
+    return t;
   }
   function rapiTipe(t) {
     var m = {
