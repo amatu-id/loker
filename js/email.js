@@ -32,9 +32,18 @@
   function hurufKecilAwal(t) {
     t = rapikan(t);
     if (!t) return t;
-    /* jangan turunkan huruf kalau kata pertama memang nama diri/singkatan */
-    if (/^[A-Z]{2,}/.test(t)) return t;
+    /* hanya turunkan kata biasa: SMK, S1, D3, PT dan nama diri dibiarkan */
+    if (!/^[A-Z][a-z]/.test(t)) return t;
     return t.charAt(0).toLowerCase() + t.slice(1);
+  }
+
+  /* buang kata kerja pembuka syarat supaya sisanya jadi frasa benda yang enak dirangkai */
+  var AWALAN = /^(paham|menguasai|mahir|bisa|mampu|terbiasa|punya|memiliki|menguasai dasar|mengerti|familiar dengan|terbiasa dengan)\s+/i;
+  function intiSyarat(t) {
+    t = tanpaTitik(t);
+    var m = t.match(AWALAN);
+    if (m) return t.slice(m[0].length);
+    return hurufKecilAwal(t);
   }
   function tanpaTitik(t) { return rapikan(t).replace(/[.。]+$/, ''); }
 
@@ -136,16 +145,16 @@
     var cocok = [];
     if (s1) {
       cocok.push(pick([
-        'Di iklannya disebutkan syarat ' + hurufKecilAwal(s1) + '. Bagian itu sesuai dengan yang saya kerjakan sehari-hari.',
-        'Salah satu syarat yang ditulis adalah ' + hurufKecilAwal(s1) + ', dan itu memang bagian yang saya pegang selama ini.',
-        'Saya membaca salah satu syaratnya ' + hurufKecilAwal(s1) + '. Syarat itu saya penuhi.'
+        'Di iklannya ada syarat: ' + s1 + '. Syarat itu saya penuhi.',
+        'Salah satu syarat yang ditulis: ' + s1 + '. Itu sesuai dengan latar belakang saya.',
+        'Saya baca syaratnya: ' + s1 + '. Bagian itu sudah terpenuhi dari sisi saya.'
       ]));
     }
     if (s2 && nada !== 'ringkas') {
       cocok.push(pick([
-        'Untuk ' + hurufKecilAwal(s2) + ', saya juga sudah terbiasa.',
-        'Soal ' + hurufKecilAwal(s2) + ', saya tidak ada kendala.',
-        'Begitu juga untuk ' + hurufKecilAwal(s2) + '.'
+        'Untuk ' + intiSyarat(s2) + ', saya juga sudah terbiasa.',
+        'Soal ' + intiSyarat(s2) + ', saya tidak ada kendala.',
+        'Untuk ' + intiSyarat(s2) + ' pun saya siap.'
       ]));
     }
     if (skill.length) {
@@ -270,7 +279,7 @@
     if (peng) latar.push(tanpaTitik(peng) + '.');
     if (skill.length) {
       latar.push(pick([
-        'The tools I use most are ' + gabung(skill.slice(0, 4), 'and') + '.',
+        'My main areas are ' + gabung(skill.slice(0, 4), 'and') + '.',
         'I work mainly with ' + gabung(skill.slice(0, 4), 'and') + '.'
       ]));
     }
